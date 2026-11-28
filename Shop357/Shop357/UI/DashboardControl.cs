@@ -56,6 +56,8 @@ public class KpiCard : Panel
 /// <summary>Home screen: key numbers, items to restock, and the latest notifications.</summary>
 public class DashboardControl : UserControl, IRefreshable
 {
+    public Action<string> Navigate { get; set; }
+
     readonly KpiCard _products;
     readonly KpiCard _low;
     readonly KpiCard _out;
@@ -73,17 +75,22 @@ public class DashboardControl : UserControl, IRefreshable
         Font = new Font("Segoe UI", 13f, FontStyle.Bold),
     };
 
+    public DashboardControl() : this(_ => { })
+    {
+    }
+
     public DashboardControl(Action<string> go)
     {
+        Navigate = go;
         Dock = DockStyle.Fill;
 
-        _products = new KpiCard("Active products", Theme.Accent, () => go("Inventory"));
-        _low = new KpiCard("Low stock", Theme.Danger, () => go("Inventory"));
-        _out = new KpiCard("Out of stock", Theme.Danger, () => go("Inventory"));
-        _pending = new KpiCard("Requests waiting for approval", Theme.Accent, () => go("Requisition"));
-        _open = new KpiCard("Open purchase orders", Theme.Accent, () => go("Delivery"));
-        _late = new KpiCard("Late deliveries", Theme.Danger, () => go("Delivery"));
-        _value = new KpiCard("Stock value (at cost)", Theme.Accent, () => go("Reports"));
+        _products = new KpiCard("Active products", Theme.Accent, () => Navigate?.Invoke("Inventory"));
+        _low = new KpiCard("Low stock", Theme.Danger, () => Navigate?.Invoke("Inventory"));
+        _out = new KpiCard("Out of stock", Theme.Danger, () => Navigate?.Invoke("Inventory"));
+        _pending = new KpiCard("Requests waiting for approval", Theme.Accent, () => Navigate?.Invoke("Requisition"));
+        _open = new KpiCard("Open purchase orders", Theme.Accent, () => Navigate?.Invoke("Delivery"));
+        _late = new KpiCard("Late deliveries", Theme.Danger, () => Navigate?.Invoke("Delivery"));
+        _value = new KpiCard("Stock value (at cost)", Theme.Accent, () => Navigate?.Invoke("Reports"));
 
         var cards = new FlowLayoutPanel
         {
@@ -133,11 +140,11 @@ public class DashboardControl : UserControl, IRefreshable
         int outOf = Convert.ToInt32(k["OutOfStock"]);
         int late = Convert.ToInt32(k["LatePos"]);
 
-        _products.SetValue(Convert.ToString(k["Products"]), false);
+        _products.SetValue(Convert.ToString(k["Products"]) ?? "0", false);
         _low.SetValue(low.ToString(), low > 0);
         _out.SetValue(outOf.ToString(), outOf > 0);
-        _pending.SetValue(Convert.ToString(k["Pending"]), false);
-        _open.SetValue(Convert.ToString(k["OpenPos"]), false);
+        _pending.SetValue(Convert.ToString(k["Pending"]) ?? "0", false);
+        _open.SetValue(Convert.ToString(k["OpenPos"]) ?? "0", false);
         _late.SetValue(late.ToString(), late > 0);
         _value.SetValue(Convert.ToDecimal(k["StockValue"]).ToString("N0"), false);
 
