@@ -204,3 +204,5 @@ C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\obj\Debug\net8.0-windows\Sh
 C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\obj\Debug\net8.0-windows\ref\Shop357.dll
 C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\bin\Debug\net8.0-windows\Shop357.runtimeconfig.dev.json
 C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\obj\Debug\net8.0-windows\Shop357.UI.DeliveryControl.resources
+C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\obj\Debug\net8.0-windows\Shop357.UI.RequisitionControl.resources
+C:\Users\neoo\source\repos\fixed_357\Shop357\Shop357\obj\Debug\net8.0-windows\Shop357.UI.PurchasingControl.resources

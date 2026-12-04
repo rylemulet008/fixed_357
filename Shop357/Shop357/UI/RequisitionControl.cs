@@ -8,49 +8,23 @@ namespace Shop357.UI;
 /// Requisition tab. Flow: Draft -> Submit -> Pending Approval -> (Owner) Approved or Rejected.
 /// Rejected requests can be revised and resubmitted, or cancelled.
 /// </summary>
-public class RequisitionControl : UserControl, IRefreshable
+public partial class RequisitionControl : UserControl, IRefreshable
 {
-    readonly DataGridView _prs = Ui.Grid();
-    readonly DataGridView _items = Ui.Grid();
-    readonly ComboBox _filter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150, Margin = new Padding(0, 5, 14, 0) };
-
     public RequisitionControl()
     {
-        Dock = DockStyle.Fill;
+        InitializeComponent();
 
-        _filter.Items.AddRange(new object[] { "All", "Draft", "Pending Approval", "Approved", "Rejected", "Cancelled", "Ordered" });
         _filter.SelectedIndex = 0;
-        _filter.SelectedIndexChanged += (s, e) => RefreshData();
 
-        var bar = Ui.Bar();
-        bar.Controls.Add(Ui.Lbl("Status:"));
-        bar.Controls.Add(_filter);
-        bar.Controls.Add(Ui.Btn("New PR", (s, e) => NewPr()));
-        bar.Controls.Add(Ui.Btn("Edit / Revise", (s, e) => EditPr()));
-        bar.Controls.Add(Ui.Btn("Submit for Approval", (s, e) => Submit(), 150));
-        if (Session.IsOwner)
-        {
-            bar.Controls.Add(Ui.Btn("Approve", (s, e) => Approve()));
-            bar.Controls.Add(Ui.Btn("Reject", (s, e) => Reject()));
-        }
-        bar.Controls.Add(Ui.Btn("Cancel PR", (s, e) => CancelPr()));
+        Ui.Style(btnNew, BtnKind.Primary);
+        Ui.Style(btnEdit, BtnKind.Normal);
+        Ui.Style(btnSubmit, BtnKind.Primary);
+        Ui.Style(btnApprove, BtnKind.Primary);
+        Ui.Style(btnReject, BtnKind.Danger);
+        Ui.Style(btnCancelPr, BtnKind.Danger);
 
-        var top = new GroupBox { Text = "Purchase requests", Dock = DockStyle.Fill };
-        top.Controls.Add(_prs);
-        var bottom = new GroupBox { Text = "Items in the selected request", Dock = DockStyle.Fill };
-        bottom.Controls.Add(_items);
-
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
-        layout.Controls.Add(top, 0, 0);
-        layout.Controls.Add(bottom, 0, 1);
-
-        Controls.Add(layout);
-        Controls.Add(bar);
-
-        _prs.SelectionChanged += (s, e) => LoadItems();
-        _prs.DataBindingComplete += (s, e) => Colour();
+        btnApprove.Visible = Session.IsOwner;
+        btnReject.Visible = Session.IsOwner;
     }
 
     public void RefreshData()
@@ -210,6 +184,16 @@ public class RequisitionControl : UserControl, IRefreshable
         Db.Exec("UPDATE PurchaseRequests SET Status = 'Cancelled' WHERE PrId = @id", Db.P("@id", id));
         RefreshData();
     }
+
+    private void _filter_SelectedIndexChanged(object sender, EventArgs e) => RefreshData();
+    private void _prs_SelectionChanged(object sender, EventArgs e) => LoadItems();
+    private void _prs_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e) => Colour();
+    private void btnNew_Click(object sender, EventArgs e) => NewPr();
+    private void btnEdit_Click(object sender, EventArgs e) => EditPr();
+    private void btnSubmit_Click(object sender, EventArgs e) => Submit();
+    private void btnApprove_Click(object sender, EventArgs e) => Approve();
+    private void btnReject_Click(object sender, EventArgs e) => Reject();
+    private void btnCancelPr_Click(object sender, EventArgs e) => CancelPr();
 }
 
 /// <summary>Create or revise a purchase request (always saved as Draft).</summary>

@@ -9,19 +9,8 @@ namespace Shop357.UI;
 ///  1) Quotations - approved PRs, record 2-3 supplier quotations, compare, create the PO
 ///  2) Purchase Orders - view items, mark as paid, close
 /// </summary>
-public class PurchasingControl : UserControl, IRefreshable
+public partial class PurchasingControl : UserControl, IRefreshable
 {
-    readonly TabControl _tabs = new TabControl
-    {
-        Dock = DockStyle.Fill,
-        ItemSize = new Size(170, 34),
-        Padding = new Point(18, 6),
-        SizeMode = TabSizeMode.Fixed,
-    };
-    readonly DataGridView _prs = Ui.Grid();
-    readonly DataGridView _quotes = Ui.Grid();
-    readonly DataGridView _pos = Ui.Grid();
-
     const string QuotesSql = @"
         SELECT q.QuotationId, s.Name AS Supplier, SUM(qi.UnitPrice * pi.Quantity) AS Total,
                q.DeliveryDays AS [Delivery (days)], q.Notes,
@@ -36,45 +25,16 @@ public class PurchasingControl : UserControl, IRefreshable
 
     public PurchasingControl()
     {
-        Dock = DockStyle.Fill;
+        InitializeComponent();
 
-        // ----- sub-tab 1: quotations -----
-        var bar1 = Ui.Bar();
-        bar1.Controls.Add(Ui.Btn("Add Quotation", (s, e) => AddQuote()));
-        bar1.Controls.Add(Ui.Btn("Delete Quotation", (s, e) => DeleteQuote(), 140));
-        bar1.Controls.Add(Ui.Btn("Compare Quotations", (s, e) => Compare(), 160));
-        bar1.Controls.Add(Ui.Btn("Create PO from Selected", (s, e) => CreatePo(), 190));
+        Ui.Style(btnAddQuote, BtnKind.Primary);
+        Ui.Style(btnDelQuote, BtnKind.Danger);
+        Ui.Style(btnCompare, BtnKind.Normal);
+        Ui.Style(btnCreatePo, BtnKind.Primary);
 
-        var topBox = new GroupBox { Text = "Approved purchase requests (waiting for a purchase order)", Dock = DockStyle.Fill };
-        topBox.Controls.Add(_prs);
-        var bottomBox = new GroupBox { Text = "Supplier quotations for the selected request (record at least 2)", Dock = DockStyle.Fill };
-        bottomBox.Controls.Add(_quotes);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
-        layout.Controls.Add(topBox, 0, 0);
-        layout.Controls.Add(bottomBox, 0, 1);
-
-        var page1 = new TabPage("Quotations");
-        page1.Controls.Add(layout);
-        page1.Controls.Add(bar1);
-
-        // ----- sub-tab 2: purchase orders -----
-        var bar2 = Ui.Bar();
-        bar2.Controls.Add(Ui.Btn("View Items", (s, e) => ViewPoItems()));
-        bar2.Controls.Add(Ui.Btn("Mark as Paid", (s, e) => MarkPaid()));
-        bar2.Controls.Add(Ui.Btn("Close PO", (s, e) => ClosePo()));
-
-        var page2 = new TabPage("Purchase Orders");
-        page2.Controls.Add(_pos);
-        page2.Controls.Add(bar2);
-
-        _tabs.TabPages.Add(page1);
-        _tabs.TabPages.Add(page2);
-        Controls.Add(_tabs);
-
-        _prs.SelectionChanged += (s, e) => LoadQuotes();
-        _tabs.SelectedIndexChanged += (s, e) => RefreshData();
+        Ui.Style(btnViewItems, BtnKind.Normal);
+        Ui.Style(btnPaid, BtnKind.Normal);
+        Ui.Style(btnClosePo, BtnKind.Normal);
     }
 
     public void RefreshData()
@@ -282,6 +242,16 @@ public class PurchasingControl : UserControl, IRefreshable
         Db.Exec("UPDATE PurchaseOrders SET Status = 'Closed' WHERE PoId = @id", Db.P("@id", id));
         RefreshData();
     }
+
+    private void _tabs_SelectedIndexChanged(object sender, EventArgs e) => RefreshData();
+    private void _prs_SelectionChanged(object sender, EventArgs e) => LoadQuotes();
+    private void btnAddQuote_Click(object sender, EventArgs e) => AddQuote();
+    private void btnDelQuote_Click(object sender, EventArgs e) => DeleteQuote();
+    private void btnCompare_Click(object sender, EventArgs e) => Compare();
+    private void btnCreatePo_Click(object sender, EventArgs e) => CreatePo();
+    private void btnViewItems_Click(object sender, EventArgs e) => ViewPoItems();
+    private void btnPaid_Click(object sender, EventArgs e) => MarkPaid();
+    private void btnClosePo_Click(object sender, EventArgs e) => ClosePo();
 }
 
 /// <summary>Record one supplier's quotation for an approved purchase request.</summary>
