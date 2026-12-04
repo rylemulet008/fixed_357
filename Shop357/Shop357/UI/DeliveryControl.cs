@@ -8,41 +8,14 @@ namespace Shop357.UI;
 /// Delivery tab: open purchase orders with expected dates (late = red), receive deliveries,
 /// flag missing/damaged items, and add only the good quantity to inventory.
 /// </summary>
-public class DeliveryControl : UserControl, IRefreshable
+public partial class DeliveryControl : UserControl, IRefreshable
 {
-    readonly DataGridView _pos = Ui.Grid();
-    readonly DataGridView _history = Ui.Grid();
-
     public DeliveryControl()
     {
-        Dock = DockStyle.Fill;
+        InitializeComponent();
 
-        var bar = Ui.Bar();
-        bar.Controls.Add(Ui.Btn("Receive Delivery", (s, e) => Receive(), 150));
-        bar.Controls.Add(Ui.Btn("View PO Items", (s, e) => ViewItems()));
-
-        var top = new GroupBox { Text = "Open purchase orders (red = past the expected date)", Dock = DockStyle.Fill };
-        top.Controls.Add(_pos);
-        var bottom = new GroupBox { Text = "Delivery history for the selected purchase order", Dock = DockStyle.Fill };
-        bottom.Controls.Add(_history);
-
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
-        layout.Controls.Add(top, 0, 0);
-        layout.Controls.Add(bottom, 0, 1);
-
-        Controls.Add(layout);
-        Controls.Add(bar);
-
-        _pos.SelectionChanged += (s, e) => LoadHistory();
-        _pos.DataBindingComplete += (s, e) => Colour();
-        _history.DataBindingComplete += (s, e) =>
-        {
-            foreach (DataGridViewRow r in _history.Rows)
-                if (Convert.ToString(r.Cells["Result"].Value) == "Discrepancy")
-                    r.DefaultCellStyle.BackColor = Color.FromArgb(255, 228, 228);
-        };
+        Ui.Style(btnReceive, BtnKind.Primary);
+        Ui.Style(btnViewItems, BtnKind.Normal);
     }
 
     public void RefreshData()
@@ -109,6 +82,19 @@ public class DeliveryControl : UserControl, IRefreshable
         using var f = new ReceiveForm(id.Value, Ui.SelectedText(_pos, "PO No."));
         if (f.ShowDialog(FindForm()) == DialogResult.OK) RefreshData();
     }
+
+    private void _pos_SelectionChanged(object sender, EventArgs e) => LoadHistory();
+    private void _pos_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e) => Colour();
+
+    private void _history_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+    {
+        foreach (DataGridViewRow r in _history.Rows)
+            if (Convert.ToString(r.Cells["Result"].Value) == "Discrepancy")
+                r.DefaultCellStyle.BackColor = Color.FromArgb(255, 228, 228);
+    }
+
+    private void btnReceive_Click(object sender, EventArgs e) => Receive();
+    private void btnViewItems_Click(object sender, EventArgs e) => ViewItems();
 }
 
 /// <summary>

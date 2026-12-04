@@ -4,22 +4,15 @@ using Shop357.Data;
 
 namespace Shop357.UI;
 
-public class SuppliersControl : UserControl, IRefreshable
+public partial class SuppliersControl : UserControl, IRefreshable
 {
-    readonly DataGridView _grid = Ui.Grid();
-
     public SuppliersControl()
     {
-        Dock = DockStyle.Fill;
+        InitializeComponent();
 
-        var bar = Ui.Bar();
-        bar.Controls.Add(Ui.Btn("Add Supplier", (s, e) => Open(null)));
-        bar.Controls.Add(Ui.Btn("Edit Supplier", (s, e) => EditSelected()));
-        bar.Controls.Add(Ui.Btn("Activate / Deactivate", (s, e) => Toggle(), 150));
-
-        Controls.Add(_grid);
-        Controls.Add(bar);
-        _grid.DoubleClick += (s, e) => EditSelected();
+        Ui.Style(btnAdd, BtnKind.Primary);
+        Ui.Style(btnEdit, BtnKind.Normal);
+        Ui.Style(btnToggle, BtnKind.Normal);
     }
 
     public void RefreshData()
@@ -59,6 +52,11 @@ public class SuppliersControl : UserControl, IRefreshable
         Db.Exec("UPDATE Suppliers SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE SupplierId = @id", Db.P("@id", id));
         RefreshData();
     }
+
+    private void _grid_DoubleClick(object sender, EventArgs e) => EditSelected();
+    private void btnAdd_Click(object sender, EventArgs e) => Open(null);
+    private void btnEdit_Click(object sender, EventArgs e) => EditSelected();
+    private void btnToggle_Click(object sender, EventArgs e) => Toggle();
 }
 
 public class SupplierForm : Form
