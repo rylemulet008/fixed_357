@@ -1,20 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\neoo\\source\\repos\\fixed_357\\Shop357\\Shop357\\Shop357.csproj": {}
+    "C:\\Users\\juvy\\OneDrive\\Documents\\GitHub\\fixed_357\\Shop357\\Shop357\\Shop357.csproj": {}
   },
   "projects": {
-    "C:\\Users\\neoo\\source\\repos\\fixed_357\\Shop357\\Shop357\\Shop357.csproj": {
+    "C:\\Users\\juvy\\OneDrive\\Documents\\GitHub\\fixed_357\\Shop357\\Shop357\\Shop357.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\neoo\\source\\repos\\fixed_357\\Shop357\\Shop357\\Shop357.csproj",
+        "projectUniqueName": "C:\\Users\\juvy\\OneDrive\\Documents\\GitHub\\fixed_357\\Shop357\\Shop357\\Shop357.csproj",
         "projectName": "Shop357",
-        "projectPath": "C:\\Users\\neoo\\source\\repos\\fixed_357\\Shop357\\Shop357\\Shop357.csproj",
-        "packagesPath": "C:\\Users\\neoo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\neoo\\source\\repos\\fixed_357\\Shop357\\Shop357\\obj\\",
+        "projectPath": "C:\\Users\\juvy\\OneDrive\\Documents\\GitHub\\fixed_357\\Shop357\\Shop357\\Shop357.csproj",
+        "packagesPath": "C:\\Users\\juvy\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\juvy\\OneDrive\\Documents\\GitHub\\fixed_357\\Shop357\\Shop357\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\neoo\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\juvy\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -41,7 +45,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "11.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net8.0-windows": {
@@ -72,7 +76,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

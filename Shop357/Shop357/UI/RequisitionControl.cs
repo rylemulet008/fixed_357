@@ -27,21 +27,28 @@ public partial class RequisitionControl : UserControl, IRefreshable
         btnReject.Visible = Session.IsOwner;
     }
 
+
     public void RefreshData()
     {
         _prs.DataSource = Db.Query(@"
-            SELECT r.PrId, r.PrNumber AS [PR No.], r.Status, u.FullName AS [Requested By],
-                   r.CreatedAt AS [Created],
-                   (SELECT COUNT(*) FROM PurchaseRequestItems i WHERE i.PrId = r.PrId) AS Items,
-                   r.Remarks, a.FullName AS [Approved By], r.RejectReason AS [Reject Reason]
-            FROM PurchaseRequests r
-            JOIN Users u ON u.UserId = r.CreatedBy
-            LEFT JOIN Users a ON a.UserId = r.ApprovedBy
-            WHERE @s = 'All' OR r.Status = @s
-            ORDER BY r.PrId DESC", Db.P("@s", Convert.ToString(_filter.SelectedItem)));
+        SELECT r.PrId, r.PrNumber AS [PR No.], r.Status, u.FullName AS [Requested By],
+               r.CreatedAt AS [Created],
+               (SELECT COUNT(*) FROM PurchaseRequestItems i WHERE i.PrId = r.PrId) AS Items,
+               r.Remarks, a.FullName AS [Approved By], r.RejectReason AS [Reject Reason]
+        FROM PurchaseRequests r
+        JOIN Users u ON u.UserId = r.CreatedBy
+        LEFT JOIN Users a ON a.UserId = r.ApprovedBy
+        WHERE (@s = 'All' OR r.Status = @s)
+          AND (@owner = 1 OR r.CreatedBy = @userId)
+        ORDER BY r.PrId DESC",
+            Db.P("@s", Convert.ToString(_filter.SelectedItem)),
+            Db.P("@owner", Session.IsOwner),
+            Db.P("@userId", Session.UserId));
+
         Ui.Hide(_prs, "PrId");
         LoadItems();
     }
+
 
     void Colour()
     {
